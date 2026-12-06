@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: macos-26
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve version
+        run: |
+          version="${TAG#v}"
+          grep -q "^## \[${version}\]" CHANGELOG.md || { echo "CHANGELOG.md has no section for ${version}"; exit 1; }
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+
+      - run: make lint test
+      - run: make app VERSION="$VERSION" BUILD="$GITHUB_RUN_NUMBER"
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          ditto -c -k --keepParent build/WipeMode.app "dist/WipeMode-${VERSION}.zip"
+
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: build/WipeMode.app
+          format: spdx-json
+          output-file: dist/WipeMode-${{ env.VERSION }}.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign and checksum
+        run: |
+          cosign sign-blob --yes \
+            --bundle "dist/WipeMode-${VERSION}.zip.sigstore.json" \
+            "dist/WipeMode-${VERSION}.zip"
+          (cd dist && shasum -a 256 WipeMode-* > SHA256SUMS)
+
+      - name: Release notes
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > dist/notes.md
+          test -s dist/notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "WipeMode ${VERSION}" \
+            --notes-file dist/notes.md \
+            --verify-tag \
+            dist/WipeMode-* dist/SHA256SUMS
