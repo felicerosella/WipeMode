@@ -15,6 +15,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots.png" alt="Cleaning mode with a black screen and with a white screen" width="820">
+</p>
+
 ## Features
 
 - **One shortcut**: press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>K</kbd> or pick *Start Cleaning Mode* from the menu bar.

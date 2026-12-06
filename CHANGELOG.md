@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
 ### Added
 
 - Menu bar app with a global shortcut (Control-Option-Command-K) that starts cleaning mode.
@@ -17,3 +19,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Black or white screen.
 - Open at Login.
 - Runs in the App Sandbox without Accessibility or Input Monitoring permissions.
+
+[Unreleased]: https://github.com/felicerosella/WipeMode/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/felicerosella/WipeMode/releases/tag/v0.1.0
