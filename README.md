@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots.png" alt="Cleaning mode with a black screen and with a white screen" width="820">
+  <img src="docs/demo.gif" alt="WipeMode demo: pick a duration and a screen colour, start cleaning mode, hold both Command keys to exit" width="720">
 </p>
 
 ## Features
