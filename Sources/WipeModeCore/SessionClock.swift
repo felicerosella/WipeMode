@@ -10,23 +10,23 @@ public struct SessionClock {
     public static let maximumTotal: TimeInterval = 600
     public static let warningThreshold = 5
 
-    public let start: Date
+    public let start: TimeInterval
     public private(set) var duration: TimeInterval
 
-    public init(start: Date, duration: TimeInterval) {
+    public init(start: TimeInterval, duration: TimeInterval) {
         self.start = start
         self.duration = min(duration, Self.maximumTotal)
     }
 
-    public func remainingSeconds(now: Date) -> Int {
-        max(0, Int((duration - now.timeIntervalSince(start)).rounded(.up)))
+    public func remainingSeconds(now: TimeInterval) -> Int {
+        max(0, Int((duration - (now - start)).rounded(.up)))
     }
 
-    public func isExpired(now: Date) -> Bool {
-        now.timeIntervalSince(start) >= duration
+    public func isExpired(now: TimeInterval) -> Bool {
+        (now - start) >= duration
     }
 
-    public func isInWarning(now: Date) -> Bool {
+    public func isInWarning(now: TimeInterval) -> Bool {
         !isExpired(now: now) && remainingSeconds(now: now) <= Self.warningThreshold
     }
 
