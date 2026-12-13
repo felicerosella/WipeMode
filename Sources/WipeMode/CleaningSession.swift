@@ -32,7 +32,7 @@ final class CleaningSession {
     private var ended = false
 
     init(duration: TimeInterval, style: ShieldStyle, onEnd: @escaping () -> Void) {
-        self.clock = SessionClock(start: Date(), duration: duration)
+        self.clock = SessionClock(start: MonotonicClock.now(), duration: duration)
         self.style = style
         self.onEnd = onEnd
     }
@@ -55,7 +55,7 @@ final class CleaningSession {
 
         monitor = NSEvent.addLocalMonitorForEvents(matching: Self.swallowedEvents) { [weak self] event in
             if event.type == .flagsChanged, let self {
-                let now = Date()
+                let now = MonotonicClock.now()
                 self.exitChord.update(rawModifierFlags: event.modifierFlags.rawValue, now: now)
                 self.extendChord.update(rawModifierFlags: event.modifierFlags.rawValue, now: now)
             }
@@ -67,7 +67,7 @@ final class CleaningSession {
     }
 
     private func tick() {
-        let now = Date()
+        let now = MonotonicClock.now()
         if extendChord.consumeIfSatisfied(now: now), clock.extend() {
             warned = false
         }

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The session timer and the exit and extend chords now use a monotonic clock. A backwards change of the system
+  clock during a session could keep input blocked past the 10-minute cap and stall the exit chord.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

@@ -21,7 +21,7 @@ public struct ModifierChord {
 
     public let requiredMask: UInt
     public let holdDuration: TimeInterval
-    private var heldSince: Date?
+    private var heldSince: TimeInterval?
     private var consumed = false
 
     public init(requiredMask: UInt, holdDuration: TimeInterval) {
@@ -29,7 +29,7 @@ public struct ModifierChord {
         self.holdDuration = holdDuration
     }
 
-    public mutating func update(rawModifierFlags flags: UInt, now: Date) {
+    public mutating func update(rawModifierFlags flags: UInt, now: TimeInterval) {
         if flags & requiredMask == requiredMask {
             if heldSince == nil { heldSince = now }
         } else {
@@ -38,18 +38,18 @@ public struct ModifierChord {
         }
     }
 
-    public func progress(now: Date) -> Double {
+    public func progress(now: TimeInterval) -> Double {
         guard let heldSince, !consumed else { return 0 }
         guard holdDuration > 0 else { return 1 }
-        return min(max(now.timeIntervalSince(heldSince) / holdDuration, 0), 1)
+        return min(max((now - heldSince) / holdDuration, 0), 1)
     }
 
-    public func isSatisfied(now: Date) -> Bool {
+    public func isSatisfied(now: TimeInterval) -> Bool {
         heldSince != nil && !consumed && progress(now: now) >= 1
     }
 
     /// Returns true once per hold: the keys must be released before the chord fires again.
-    public mutating func consumeIfSatisfied(now: Date) -> Bool {
+    public mutating func consumeIfSatisfied(now: TimeInterval) -> Bool {
         guard isSatisfied(now: now) else { return false }
         consumed = true
         return true
