@@ -6,3 +6,8 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+    groups:
+      # Every step must run the same codeql-action version, or the analyze step fails.
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
