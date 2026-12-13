@@ -29,6 +29,7 @@ final class HotKey {
             keyCode, modifiers, hotKeyID, GetApplicationEventTarget(), 0, &hotKeyRef)
         guard registerStatus == noErr else {
             if let handlerRef { RemoveEventHandler(handlerRef) }
+            handlerRef = nil
             return nil
         }
     }
